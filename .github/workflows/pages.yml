@@ -1,0 +1,101 @@
+name: Build and deploy Adaptive Knowledge Quiz
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Validate files
+        run: |
+          set -eu
+          for f in index.html app.js data.js README.md; do test -s "$f"; done
+          node --check app.js
+          node --check data.js
+      - name: Smoke-test quiz data
+        run: |
+          set -eu
+          node -e "
+            const fs = require('fs'), vm = require('vm');
+            const ctx = {};
+            vm.createContext(ctx);
+            vm.runInContext(fs.readFileSync('data.js', 'utf8') + ';globalThis.D = QUIZ_DATA;', ctx);
+            fs.writeFileSync('/tmp/quiz-data.json', JSON.stringify(ctx.D));
+          "
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          data = json.loads(Path("/tmp/quiz-data.json").read_text(encoding="utf-8"))
+          professions = data["professions"]
+          domains = data["domains"]
+          assert professions, "no professions"
+          assert domains, "no domains"
+          for p in professions:
+              assert p.get("domains"), f"profession {p.get('id')} lists no domains"
+              for d in p["domains"]:
+                  assert d in domains, f"profession {p['id']} references unknown domain {d}"
+          total = 0
+          for key, dom in domains.items():
+              assert dom.get("label"), f"domain {key} has no label"
+              tree = dom.get("tree") or []
+              assert tree, f"domain {key} has no topic tree"
+              node_ids = {n["id"] for n in tree} | {
+                  child for n in tree for child in (n.get("children") or [])
+              }
+              qs = dom.get("questions") or []
+              assert qs, f"domain {key} has no questions"
+              total += len(qs)
+              seen = set()
+              for q in qs:
+                  qid = q["id"]
+                  assert qid not in seen, f"duplicate question id {key}/{qid}"
+                  seen.add(qid)
+                  assert 1 <= q["difficulty"] <= 5, f"{key}/{qid}: difficulty out of range"
+                  assert len(q["choices"]) >= 2, f"{key}/{qid}: fewer than two choices"
+                  assert isinstance(q["answer"], int), f"{key}/{qid}: answer is not an index"
+                  assert 0 <= q["answer"] < len(q["choices"]), f"{key}/{qid}: answer index out of range"
+                  assert q["topic"] in node_ids, f"{key}/{qid}: topic {q['topic']} not in the tree"
+          print(f"validated {len(professions)} professions, {len(domains)} domains, {total} questions")
+          PY
+      - name: Assemble static site
+        run: |
+          set -eu
+          mkdir -p dist
+          cp index.html app.js data.js README.md dist/
+          touch dist/.nojekyll
+          test -s dist/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
