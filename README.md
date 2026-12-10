@@ -4,7 +4,7 @@ Minimal, data-driven quiz that simulates broad knowledge probing with a manual s
 
 ## Play
 
-Live: <https://shaiinarab.github.io/zand-ce-course-math-quiz/>
+Live: <https://shaiinarab.github.io/sace-course-math-quiz/>
 
 ## Run locally
 
