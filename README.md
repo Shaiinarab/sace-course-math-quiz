@@ -2,7 +2,11 @@
 
 Minimal, data-driven quiz that simulates broad knowledge probing with a manual setup wizard and a divide-and-conquer adaptive engine.
 
-## Run
+## Play
+
+Live: <https://shaiinarab.github.io/zand-ce-course-math-quiz/>
+
+## Run locally
 
 Open `index.html` in a browser (no build, no dependencies).
 
