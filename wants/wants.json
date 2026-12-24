@@ -86,7 +86,7 @@
       "id": "ask-deep-research-adaptive-quiz-algorithms-and-rtl-mat",
       "type": "deep-research",
       "priority": "high",
-      "status": "claimed",
+      "status": "filled",
       "title": "Deep research: adaptive quiz algorithms and RTL math input",
       "question": "Research 2026 adaptive quiz algorithms (IRT/Elo, spaced repetition), accessible math input in Persian/RTL, item bank quality, and AI-generated distractor review.",
       "target_path": "wants/answers/ask-deep-research-adaptive-quiz-algorithms-and-rtl-mat.md",
@@ -97,9 +97,23 @@
         "No invented people, dates, numbers or links"
       ],
       "sources_required": true,
-      "filled_by": null,
-      "filled_at": null,
-      "evidence": [],
+      "filled_by": "GPT-6 + Consensus",
+      "filled_at": "2026-12-25",
+      "evidence": [
+        "https://doi.org/10.48084/etasr.18366",
+        "https://doi.org/10.33039/ami.2025.10.018",
+        "https://doi.org/10.1109/TPAMI.2026.3672850",
+        "https://docs.mathjax.org/en/latest/web/components/input.html",
+        "https://docs.mathjax.org/en/latest/basic/accessibility.html",
+        "https://mathlive.io/mathlive/guides/virtual-keyboard/",
+        "https://katex.org/docs/browser",
+        "https://developer.mozilla.org/en-US/docs/Web/MathML",
+        "https://unicode.org/reports/tr9/",
+        "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/bdi",
+        "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/dir",
+        "https://doi.org/10.3389/fdata.2026.1772101",
+        "https://doi.org/10.21125/edulearn.2026.0738"
+      ],
       "claimed_by": "GPT-6 + Consensus"
     }
   ]
