@@ -1,5 +1,5 @@
-// مدل دانشی داده‌محور: حرفه‌ها -> حوزه‌ها -> درخت موضوعی -> سؤال‌ها.
-// هر سؤال: { id, topic, difficulty (1-5), prompt, choices, answer, concept }
+// مدل دانشی داده‌محور: حرفه‌ها -> حوزه‌ها -> درخت موضوعی -> سوال‌ها.
+// هر سوال: { id, topic, difficulty (1-5), prompt, choices, answer, concept }
 // تقسیم و حل روی گره‌های موضوعی انجام می‌شود؛ سختی درون گره توانایی را دقیق‌تر می‌کند.
 
 const QUIZ_DATA = {
@@ -26,7 +26,7 @@ const QUIZ_DATA = {
         { id:"m3", topic:"matrices", parent:"linalg", difficulty:2, prompt:"اگر A یک ماتریس ۲×۳ و B یک ماتریس ۳×۴ باشد، اندازه AB چیست؟", choices:["2x4","3x3","2x3","4x2"], answer:0, concept:"ابعاد ضرب ماتریسی" },
         { id:"m4", topic:"matrices", parent:"linalg", difficulty:4, prompt:"یک ماتریس مربعی وارون‌پذیر است اگر و تنها اگر دترمینان آن:", choices:["ناصفر باشد","صفر باشد","یک باشد","منفی باشد"], answer:0, concept:"شرط وارون‌پذیری" },
         { id:"m5", topic:"integrals", parent:"calculus", difficulty:2, prompt:"حاصل ∫_0^1 1 dx برابر است با:", choices:["1","0","x","2"], answer:0, concept:"انتگرال معین ثابت" },
-        { id:"m6", topic:"integrals", parent:"calculus", difficulty:4, prompt:"حاصل ∫ x e^x dx برابر است با:", choices:["e^x(x-1)+C","e^x(x+1)+C","x e^x + C","e^x/x + C"], answer:0, concept:"انتگرال‌گیری جزءبه‌جزء" },
+        { id:"m6", topic:"integrals", parent:"calculus", difficulty:4, prompt:"حاصل ∫ x e^x dx برابر است با:", choices:["e^x(x-1)+C","e^x(x+1)+C","x e^x + C","e^x/x + C"], answer:0, concept:"انتگرال‌گیری جزبه‌جز" },
         { id:"m7", topic:"derivatives", parent:"calculus", difficulty:2, prompt:"مشتق d/dx (x^3) برابر است با:", choices:["3x^2","x^2","3x","x^3"], answer:0, concept:"قاعده توان در مشتق" },
         { id:"m8", topic:"derivatives", parent:"calculus", difficulty:4, prompt:"مشتق d/dx (sin(x^2)) برابر است با:", choices:["2x cos(x^2)","cos(x^2)","2x sin(x^2)","cos(2x)"], answer:0, concept:"قاعده زنجیره‌ای" },
         { id:"m9", topic:"vectors", parent:"linalg", difficulty:2, prompt:"ضرب داخلی (1,2) و (3,4) برابر است با:", choices:["11","10","14","7"], answer:0, concept:"ضرب داخلی" },
@@ -50,11 +50,11 @@ const QUIZ_DATA = {
         { id:"c1", topic:"sorting", parent:"algorithms", difficulty:2, prompt:"زمان اجرای متوسط مرتب‌سازی سریع (Quicksort) چیست؟", choices:["O(n log n)","O(n^2)","O(n)","O(log n)"], answer:0, concept:"پیچیدگی مرتب‌سازی" },
         { id:"c2", topic:"sorting", parent:"algorithms", difficulty:4, prompt:"کدام مرتب‌سازی در پیاده‌سازی‌های معمول به‌صورت پیش‌فرض پایدار است؟", choices:["Merge sort","Quicksort","Heap sort","Selection sort"], answer:0, concept:"پایداری" },
         { id:"c3", topic:"graphs", parent:"algorithms", difficulty:3, prompt:"BFS روی گراف بدون وزن چه چیزی را می‌یابد؟", choices:["کوتاه‌ترین مسیر بر حسب یال","درخت پوشای کمینه","همیشه ترتیب توپولوژیک","بیشینه جریان"], answer:0, concept:"پیمایش گراف" },
-        { id:"c4", topic:"arrays", parent:"datastruct", difficulty:2, prompt:"زمان دسترسی با اندیس در آرایه معمولاً:", choices:["O(1)","O(n)","O(log n)","O(n log n)"], answer:0, concept:"دسترسی تصادفی" },
+        { id:"c4", topic:"arrays", parent:"datastruct", difficulty:2, prompt:"زمان دسترسی با اندیس در آرایه معمولا:", choices:["O(1)","O(n)","O(log n)","O(n log n)"], answer:0, concept:"دسترسی تصادفی" },
         { id:"c5", topic:"trees", parent:"datastruct", difficulty:3, prompt:"پیمایش inorder در یک BST کلیدها را به چه صورت می‌دهد؟", choices:["مرتب","معکوس","سطحی","تصادفی"], answer:0, concept:"ویژگی BST" },
         { id:"c6", topic:"trees", parent:"datastruct", difficulty:4, prompt:"جستجو/درج در BST متوازن:", choices:["O(log n)","O(n)","O(1)","O(n log n)"], answer:0, concept:"پیچیدگی درخت متوازن" },
         { id:"c7", topic:"os", parent:"systems", difficulty:3, prompt:"بن‌بست (Deadlock) به انحصار متقابل، نگه‌داشت و انتظار، عدم پیش‌دستی و ... نیاز دارد:", choices:["انتظار حلقوی","گرسنگی","صفحه‌بندی","Thrashing"], answer:0, concept:"شرایط بن‌بست" },
-        { id:"c8", topic:"networks", parent:"systems", difficulty:3, prompt:"TCP چه چیزی را فراهم می‌کند؟", choices:["تحویل مطمئن و مرتب","دیتاگرام غیرمطمئن","آدرس‌دهی فیزیکی","زمان‌بندی دیسک"], answer:0, concept:"لایه انتقال" }
+        { id:"c8", topic:"networks", parent:"systems", difficulty:3, prompt:"TCP چه چیزی را فراهم می‌کند؟", choices:["تحویل مطمین و مرتب","دیتاگرام غیرمطمین","آدرس‌دهی فیزیکی","زمان‌بندی دیسک"], answer:0, concept:"لایه انتقال" }
       ]
     }
   }

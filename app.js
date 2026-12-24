@@ -46,7 +46,7 @@
     });
     const focus = $("focus").value.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
     if (focus.length) state.trace.push(`سوگیری راه‌انداز: تمرکز بر [${focus.join(", ")}]`);
-    state.trace.push(`شروع: کاوش سؤال‌های با سختی میانه در شاخه‌های مختلف (دانه‌بندی تقسیم و حل).`);
+    state.trace.push(`شروع: کاوش سوال‌های با سختی میانه در شاخه‌های مختلف (دانه‌بندی تقسیم و حل).`);
     $("wizard").classList.add("hidden");
     $("result").classList.add("hidden");
     $("quiz").classList.remove("hidden");
@@ -113,7 +113,7 @@
     $("qDomain").textContent = state.domain.label;
     $("qTopic").textContent = `${q.parent} / ${q.topic}`;
     $("qDiff").textContent = `سختی ${q.difficulty}/5`;
-    $("progress").textContent = `سؤال ${state.history.length + 1} از حدود ${state.maxQuestions}`;
+    $("progress").textContent = `سوال ${state.history.length + 1} از حدود ${state.maxQuestions}`;
     $("qText").textContent = q.prompt;
     $("engineNote").textContent = reason;
     const wrap = $("choices");
@@ -177,8 +177,8 @@
     $("result").classList.remove("hidden");
     const total = state.history.length;
     const correct = state.history.filter(h => h.correct).length;
-    $("summary").textContent = `پاسخ به ${total} سؤال (${correct} درست، ${total - correct} نادرست/ردشده). حوزه: ${state.domain.label}. ` +
-      `روش: کاوش‌های اولیه در شاخه‌های مختلف، سپس دو نیم‌سازی سختی (تقسیم و حل) به‌سوی نواحی نامطمئن.`;
+    $("summary").textContent = `پاسخ به ${total} سوال (${correct} درست، ${total - correct} نادرست/ردشده). حوزه: ${state.domain.label}. ` +
+      `روش: کاوش‌های اولیه در شاخه‌های مختلف، سپس دو نیم‌سازی سختی (تقسیم و حل) به‌سوی نواحی نامطمین.`;
     const prof = $("profile");
     prof.innerHTML = "";
     // aggregate by parent branch
@@ -195,7 +195,7 @@
       prof.appendChild(card);
     });
     const trace = $("trace"); trace.innerHTML = "";
-    state.trace.concat([`پایان: ${confidenceSufficient() ? "اطمینان در شاخه‌ها کافی شد" : "بودجه سؤال یا مخزن سؤال‌ها به پایان رسید"}.`])
+    state.trace.concat([`پایان: ${confidenceSufficient() ? "اطمینان در شاخه‌ها کافی شد" : "بودجه سوال یا مخزن سوال‌ها به پایان رسید"}.`])
       .forEach(t => { const li=document.createElement("li"); li.textContent=t; trace.appendChild(li); });
   }
 
