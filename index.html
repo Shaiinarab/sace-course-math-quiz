@@ -1,86 +1,219 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>آزمون تطبیقی دانش</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="تمرین تطبیقی برای مرور موضوع‌ها و مشاهده عملکرد در پرسش‌های کوتاه.">
+  <meta name="theme-color" content="#0b1020">
+  <title>تمرین تطبیقی مهارت‌ها</title>
   <style>
-    :root { --bg:#0b1020; --card:#141a33; --muted:#9aa4c7; --text:#e8ecff; --accent:#6ea8fe; --ok:#4ade80; --bad:#f87171; }
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --surface: #141a33;
+      --surface-raised: #192344;
+      --border: #33406b;
+      --muted: #aab4d4;
+      --text: #edf0ff;
+      --accent: #8db8ff;
+      --focus: #f7d794;
+    }
+
     * { box-sizing: border-box; }
-    body { margin:0; font-family: "Vazirmatn", Tahoma, "Segoe UI", sans-serif; background:linear-gradient(180deg,#0b1020,#0f1630); color:var(--text); direction: rtl; }
-    main { max-width: 900px; margin: 0 auto; padding: 24px; }
-    h1 { margin: 0 0 8px; font-size: 1.8rem; }
-    p.lead { color: var(--muted); margin-top:0; }
-    .card { background:var(--card); border:1px solid #243055; border-radius:14px; padding:20px; margin:16px 0; box-shadow:0 10px 30px rgba(0,0,0,.25); }
-    .row { display:flex; gap:12px; flex-wrap:wrap; }
-    label { display:block; margin:8px 0 4px; color:var(--muted); font-size:.95rem; }
-    select,input[type=text] { width:100%; padding:10px 12px; border-radius:10px; border:1px solid #33406b; background:#0f1530; color:var(--text); }
-    button { background:var(--accent); color:#081225; border:0; padding:10px 14px; border-radius:10px; font-weight:600; cursor:pointer; }
-    button.secondary { background:#243055; color:var(--text); }
-    button:disabled { opacity:.5; cursor:not-allowed; }
-    .choices { display:grid; gap:10px; margin-top:12px; }
-    .choice { padding:12px; border:1px solid #33406b; border-radius:10px; background:#0f1530; cursor:pointer; text-align:right; color:var(--text); }
-    .choice:hover { border-color:var(--accent); }
-    .choice.selected { border-color:var(--accent); background:#162247; }
-    .meta { color:var(--muted); font-size:.9rem; }
-    .bar { height:10px; background:#243055; border-radius:999px; overflow:hidden; margin-top:8px; }
-    .bar > span { display:block; height:100%; background:linear-gradient(270deg,var(--accent),#8bd3ff); }
-    .grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
-    .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#243055; color:var(--muted); font-size:.8rem; margin-left:6px; }
-    .ok { color: var(--ok); } .bad { color: var(--bad); }
-    .hidden { display:none; }
-    ul { margin:8px 18px 0 0; color:var(--muted); padding:0; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #0b1020, #101a36);
+      color: var(--text);
+      font-family: system-ui, Tahoma, sans-serif;
+      line-height: 1.65;
+    }
+
+    main {
+      width: min(100% - 32px, 900px);
+      margin-inline: auto;
+      padding-block: 32px 48px;
+    }
+
+    h1 { margin: 0 0 8px; font-size: clamp(1.5rem, 4vw, 2rem); }
+    h2 { margin-block: 0 12px; font-size: 1.2rem; }
+    h3 { margin-block: 20px 8px; font-size: 1rem; }
+    p { margin-block: 8px; }
+    .lead { max-width: 68ch; margin-block: 0 20px; color: var(--muted); }
+
+    .card {
+      margin-block: 16px;
+      padding: clamp(16px, 3vw, 24px);
+      border: 1px solid #26345b;
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: 0 12px 32px rgb(0 0 0 / 22%);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .field { flex: 1 1 260px; min-width: 0; }
+
+    label {
+      display: block;
+      margin-block: 8px 4px;
+      color: var(--muted);
+      font-size: .95rem;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0f1530;
+      color: var(--text);
+      font: inherit;
+    }
+
+    button {
+      min-height: 44px;
+      padding: 9px 16px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #081225;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      border-color: var(--border);
+      background: #243055;
+      color: var(--text);
+    }
+
+    button:disabled { opacity: .5; cursor: not-allowed; }
+
+    :where(button, select, input):focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .choices { display: grid; gap: 10px; margin-block-start: 16px; }
+
+    .choice {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0f1530;
+      color: var(--text);
+      text-align: start;
+      font-weight: 450;
+    }
+
+    .choice:hover, .choice.selected {
+      border-color: var(--accent);
+      background: var(--surface-raised);
+    }
+
+    .meta { color: var(--muted); font-size: .9rem; }
+    .pill {
+      display: inline-block;
+      margin-inline-end: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #243055;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .bar {
+      height: 8px;
+      margin-block-start: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #243055;
+    }
+
+    .bar > span {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 12px;
+    }
+
+    .profile-card { margin: 0; padding: 16px; box-shadow: none; }
+    .profile-card p { margin-block: 8px 0; }
+    ul { margin-block: 8px 0; margin-inline: 20px 0; padding: 0; color: var(--muted); }
+    .hidden { display: none !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body>
 <main>
-  <h1>آزمون تطبیقی دانش</h1>
-  <p class="lead">راه‌انداز دستی + کاوش تقسیم و حل برای برآورد دانش در نقشه مهارت‌ها.</p>
+  <header>
+    <h1>تمرین تطبیقی مهارت‌ها</h1>
+    <p class="lead">پرسش‌های کوتاه برای مرور موضوع‌ها و مشاهده عملکرد. نتیجه، ارزیابی معتبر سطح یا آزمون روان‌سنجی نیست.</p>
+  </header>
 
-  <section id="wizard" class="card">
-    <h2>۱) راه‌انداز تنظیمات</h2>
+  <section id="wizard" class="card" aria-labelledby="wizardTitle">
+    <h2 id="wizardTitle">۱) تنظیم تمرین</h2>
     <div class="row">
-      <div style="flex:1 1 260px">
-        <label for="profession">حرفه / هدف</label>
+      <div class="field">
+        <label for="profession">زمینه یا هدف</label>
         <select id="profession"></select>
       </div>
-      <div style="flex:1 1 260px">
-        <label for="domain">مجموعه مهارت / حوزه</label>
+      <div class="field">
+        <label for="domain">حوزه پرسش‌ها</label>
         <select id="domain"></select>
       </div>
     </div>
-    <label for="focus">تمرکز (اختیاری، موضوع‌ها با ویرگول جدا شوند)</label>
-    <input id="focus" type="text" placeholder="مثلا انتگرال، دستگاه‌های خطی">
-    <p class="meta" id="wizardMeta"></p>
-    <button id="startBtn">شروع آزمون تطبیقی</button>
+    <label for="focus">اولویت موضوع‌ها (اختیاری؛ با ویرگول جدا کنید)</label>
+    <input id="focus" type="text" autocomplete="off" placeholder="مثلاً انتگرال، دستگاه‌های خطی">
+    <p class="meta" id="wizardMeta" aria-live="polite"></p>
+    <button id="startBtn" type="button">شروع تمرین</button>
   </section>
 
-  <section id="quiz" class="card hidden">
-    <div class="row" style="justify-content:space-between;align-items:center">
+  <section id="quiz" class="card hidden" aria-labelledby="quizTitle">
+    <h2 id="quizTitle" class="hidden">پرسش جاری</h2>
+    <div class="row" style="justify-content:space-between">
       <div>
         <span class="pill" id="qDomain"></span>
         <span class="pill" id="qTopic"></span>
         <span class="pill" id="qDiff"></span>
       </div>
-      <div class="meta" id="progress"></div>
+      <p class="meta" id="progress" role="status" aria-live="polite"></p>
     </div>
-    <h2 id="qText" style="margin-top:12px"></h2>
-    <div id="choices" class="choices"></div>
-    <div class="row" style="margin-top:14px">
-      <button id="submitBtn" disabled>ثبت پاسخ</button>
-      <button id="skipBtn" class="secondary">رد کردن / نمی‌دانم</button>
+    <h2 id="qText" tabindex="-1" aria-live="polite" style="margin-block-start:16px"></h2>
+    <div id="choices" class="choices" role="group" aria-label="گزینه‌های پاسخ"></div>
+    <div class="row" style="margin-block-start:16px">
+      <button id="submitBtn" type="button" disabled>ثبت پاسخ</button>
+      <button id="skipBtn" class="secondary" type="button">رد کردن / نمی‌دانم</button>
     </div>
-    <p class="meta" id="engineNote"></p>
+    <p class="meta" id="engineNote" role="status" aria-live="polite"></p>
   </section>
 
-  <section id="result" class="card hidden">
-    <h2>نمایه دانش</h2>
-    <p class="meta" id="summary"></p>
-    <div id="profile" class="grid"></div>
-    <h3 style="margin-top:18px">ردیابی روش</h3>
+  <section id="result" class="card hidden" aria-labelledby="resultTitle">
+    <h2 id="resultTitle">خلاصه عملکرد</h2>
+    <p class="meta" id="summary" role="status" aria-live="polite"></p>
+    <div id="profile" class="grid" aria-label="عملکرد مشاهده‌شده در شاخه‌ها"></div>
+    <h3>مسیر انتخاب پرسش‌ها</h3>
     <ul id="trace"></ul>
-    <div class="row" style="margin-top:16px">
-      <button id="restartBtn">اجرای دوباره</button>
+    <div class="row" style="margin-block-start:18px">
+      <button id="restartBtn" type="button">شروع دوباره</button>
     </div>
   </section>
 </main>

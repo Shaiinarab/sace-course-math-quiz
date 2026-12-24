@@ -1,6 +1,6 @@
 // مدل دانشی داده‌محور: حرفه‌ها -> حوزه‌ها -> درخت موضوعی -> سوال‌ها.
 // هر سوال: { id, topic, difficulty (1-5), prompt, choices, answer, concept }
-// تقسیم و حل روی گره‌های موضوعی انجام می‌شود؛ سختی درون گره توانایی را دقیق‌تر می‌کند.
+// انتخاب پرسش با پوشش شاخه‌ها و تنظیم پله‌ای سختی بر اساس پاسخ‌های ثبت‌شده انجام می‌شود.
 
 const QUIZ_DATA = {
   professions: [
@@ -12,8 +12,8 @@ const QUIZ_DATA = {
   domains: {
     math: {
       label: "ریاضیات",
-      description: "کاوش در جبر، حسابان، جبر خطی و احتمال؛ سپس باریک‌سازی بر اساس درستی و سختی.",
-      // درخت موضوعی برای شاخه‌بندی تقسیم و حل
+      description: "تمرین جبر، حسابان، جبر خطی و احتمال؛ تنظیم پله‌ای سختی بر اساس پاسخ‌ها.",
+      // درخت موضوعی برای پوشش شاخه‌ها
       tree: [
         { id: "algebra", label: "جبر", children: ["equations", "functions"] },
         { id: "calculus", label: "حسابان", children: ["limits", "derivatives", "integrals"] },
@@ -40,7 +40,7 @@ const QUIZ_DATA = {
     },
     cs: {
       label: "علوم کامپیوتر",
-      description: "کاوش در الگوریتم‌ها، ساختمان داده، سیستم‌ها و پیچیدگی؛ باریک‌سازی بر اساس تسلط نشان‌داده‌شده.",
+      description: "تمرین الگوریتم‌ها، ساختمان داده و سیستم‌ها؛ تنظیم پله‌ای سختی بر اساس پاسخ‌ها.",
       tree: [
         { id: "algorithms", label: "الگوریتم‌ها", children: ["sorting", "graphs"] },
         { id: "datastruct", label: "ساختمان داده", children: ["arrays", "trees"] },
@@ -54,7 +54,7 @@ const QUIZ_DATA = {
         { id:"c5", topic:"trees", parent:"datastruct", difficulty:3, prompt:"پیمایش inorder در یک BST کلیدها را به چه صورت می‌دهد؟", choices:["مرتب","معکوس","سطحی","تصادفی"], answer:0, concept:"ویژگی BST" },
         { id:"c6", topic:"trees", parent:"datastruct", difficulty:4, prompt:"جستجو/درج در BST متوازن:", choices:["O(log n)","O(n)","O(1)","O(n log n)"], answer:0, concept:"پیچیدگی درخت متوازن" },
         { id:"c7", topic:"os", parent:"systems", difficulty:3, prompt:"بن‌بست (Deadlock) به انحصار متقابل، نگه‌داشت و انتظار، عدم پیش‌دستی و ... نیاز دارد:", choices:["انتظار حلقوی","گرسنگی","صفحه‌بندی","Thrashing"], answer:0, concept:"شرایط بن‌بست" },
-        { id:"c8", topic:"networks", parent:"systems", difficulty:3, prompt:"TCP چه چیزی را فراهم می‌کند؟", choices:["تحویل مطمین و مرتب","دیتاگرام غیرمطمین","آدرس‌دهی فیزیکی","زمان‌بندی دیسک"], answer:0, concept:"لایه انتقال" }
+        { id:"c8", topic:"networks", parent:"systems", difficulty:3, prompt:"TCP چه چیزی را فراهم می‌کند؟", choices:["تحویل مطمئن و مرتب","دیتاگرام غیرمطمین","آدرس‌دهی فیزیکی","زمان‌بندی دیسک"], answer:0, concept:"لایه انتقال" }
       ]
     }
   }

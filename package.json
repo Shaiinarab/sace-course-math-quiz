@@ -1,0 +1,8 @@
+{
+  "name": "sace-course-math-quiz",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check-data.mjs"
+  }
+}

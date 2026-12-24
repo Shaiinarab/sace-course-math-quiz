@@ -5,8 +5,8 @@
     domain: null,
     asked: new Set(),
     history: [],
-    scores: {},      // topic -> {correct,total,levelEvidence}
-    branchState: {}, // branch/parent -> {confidence, targetDiff}
+    scores: {},
+    branchState: {},
     trace: [],
     current: null,
     maxQuestions: 10
@@ -15,20 +15,38 @@
   function initWizard() {
     const profSel = $("profession");
     const domSel = $("domain");
-    profSel.innerHTML = QUIZ_DATA.professions.map(p => `<option value="${p.id}">${p.label}</option>`).join("");
+
     function refreshDomains() {
       const prof = QUIZ_DATA.professions.find(p => p.id === profSel.value);
-      const doms = (prof?.domains || []).map(id => ({ id, label: QUIZ_DATA.domains[id].label }));
-      domSel.innerHTML = doms.map(d => `<option value="${d.id}">${d.label}</option>`).join("");
+      const domains = (prof?.domains || [])
+        .map(id => ({ id, label: QUIZ_DATA.domains[id]?.label || id }))
+        .filter(d => QUIZ_DATA.domains[d.id]);
+
+      domSel.replaceChildren(...domains.map(d => {
+        const option = document.createElement("option");
+        option.value = d.id;
+        option.textContent = d.label;
+        return option;
+      }));
       updateMeta();
     }
+
     function updateMeta() {
-      const d = QUIZ_DATA.domains[domSel.value];
-      $("wizardMeta").textContent = d ? d.description : "";
+      const domain = QUIZ_DATA.domains[domSel.value];
+      $("wizardMeta").textContent = domain ? domain.description : "";
     }
+
+    profSel.replaceChildren(...QUIZ_DATA.professions.map(p => {
+      const option = document.createElement("option");
+      option.value = p.id;
+      option.textContent = p.label;
+      return option;
+    }));
+
     profSel.onchange = refreshDomains;
     domSel.onchange = updateMeta;
     refreshDomains();
+
     $("startBtn").onclick = startQuiz;
     $("submitBtn").onclick = submitAnswer;
     $("skipBtn").onclick = () => submitAnswer(true);
@@ -38,165 +56,275 @@
   function startQuiz() {
     state.domainId = $("domain").value;
     state.domain = QUIZ_DATA.domains[state.domainId];
-    state.asked.clear(); state.history = []; state.scores = {}; state.branchState = {}; state.trace = [];
-    // initialize branch states from tree (divide-and-conquer frontier)
+    if (!state.domain) return;
+    state.maxQuestions = Math.min(10, state.domain.questions.length);
+
+    state.asked.clear();
+    state.history = [];
+    state.scores = {};
+    state.branchState = {};
+    state.trace = [];
+
     state.domain.tree.forEach(node => {
-      state.branchState[node.id] = { confidence: 0, targetDiff: 3, probed: 0 };
-      node.children.forEach(ch => { state.scores[ch] = { correct:0, total:0, sumDiff:0 }; });
+      state.branchState[node.id] = { answered: 0, targetDiff: 3, probed: 0 };
+      node.children.forEach(topic => {
+        state.scores[topic] = { correct: 0, total: 0, skipped: 0, sumDiff: 0 };
+      });
     });
-    const focus = $("focus").value.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
-    if (focus.length) state.trace.push(`سوگیری راه‌انداز: تمرکز بر [${focus.join(", ")}]`);
-    state.trace.push(`شروع: کاوش سوال‌های با سختی میانه در شاخه‌های مختلف (دانه‌بندی تقسیم و حل).`);
+
+    const focus = getFocusTerms();
+    if (focus.length) {
+      state.trace.push(`اولویت شروع: ${focus.join("، ")}. پوشش شاخه‌ها همچنان حفظ می‌شود.`);
+    }
+    state.trace.push("روش انتخاب: یک پرسش آغازین از هر شاخه، سپس تنظیم پله‌ای سختی بر اساس پاسخ‌های ثبت‌شده.");
+
     $("wizard").classList.add("hidden");
     $("result").classList.add("hidden");
     $("quiz").classList.remove("hidden");
     nextQuestion(focus);
   }
 
-  function availableQuestions() {
-    return state.domain.questions.filter(q => !state.asked.has(q.id));
+  function getFocusTerms() {
+    return $("focus").value
+      .split(",")
+      .map(term => term.trim().toLocaleLowerCase())
+      .filter(Boolean);
   }
 
-  // Divide-and-conquer selector:
-  // 1) Seed: pick mid-difficulty (3) questions from different parents not yet probed.
-  // 2) Narrow: choose parent with lowest confidence/highest uncertainty; adjust target difficulty
-  //    up if correct, down if incorrect; pick closest unused question in that branch.
-  function selectNextQuestion(focus) {
-    const avail = availableQuestions();
-    if (!avail.length) return null;
-    const parents = state.domain.tree.map(n => n.id);
+  function availableQuestions() {
+    return state.domain.questions.filter(question => !state.asked.has(question.id));
+  }
 
-    // Seed phase: ensure each branch probed once, prefer focus-matching topics, diff ~3
-    const unprobed = parents.filter(p => state.branchState[p].probed === 0);
+  // Transparent staircase: cover unprobed branches first, then prioritize
+  // branches with fewer answered items. This is not a psychometric CAT model.
+  function selectNextQuestion(focus) {
+    const available = availableQuestions();
+    if (!available.length) return null;
+
+    const parents = state.domain.tree.map(node => node.id);
+    const unprobed = parents.filter(parent => state.branchState[parent].probed === 0);
+
     if (unprobed.length) {
-      let pool = avail.filter(q => unprobed.includes(q.parent));
+      let pool = available.filter(question => unprobed.includes(question.parent));
+
       if (focus.length) {
-        const biased = pool.filter(q => focus.some(f => q.topic.includes(f) || q.parent.includes(f) || q.prompt.toLowerCase().includes(f)));
-        if (biased.length) pool = biased;
+        const focused = pool.filter(question =>
+          focus.some(term =>
+            question.topic.toLocaleLowerCase().includes(term) ||
+            question.parent.toLocaleLowerCase().includes(term) ||
+            question.prompt.toLocaleLowerCase().includes(term)
+          )
+        );
+        if (focused.length) pool = focused;
       }
-      pool.sort((a,b) => Math.abs(a.difficulty-3) - Math.abs(b.difficulty-3));
-      if (pool.length) return { q: pool[0], reason: `کاوش شاخه «${pool[0].parent}» با سختی میانه برای دو نیم کردن فضای دانش.` };
+
+      pool.sort((a, b) =>
+        Math.abs(a.difficulty - 3) - Math.abs(b.difficulty - 3)
+      );
+
+      if (pool.length) {
+        return {
+          q: pool[0],
+          reason: `پوشش اولیه شاخه «${pool[0].parent}» با پرسشی نزدیک به سختی میانه.`
+        };
+      }
     }
 
-    // Narrowing phase: highest uncertainty = low confidence; tie-break by fewer probes
-    const targetParent = parents.slice().sort((a,b) => {
-      const A = state.branchState[a], B = state.branchState[b];
-      if (A.confidence !== B.confidence) return A.confidence - B.confidence;
-      return A.probed - B.probed;
+    const activeParents = parents.filter(parent => available.some(question => question.parent === parent));
+    const targetParent = activeParents.sort((a, b) => {
+      const left = state.branchState[a];
+      const right = state.branchState[b];
+      if (left.answered !== right.answered) return left.answered - right.answered;
+      return left.probed - right.probed;
     })[0];
-    const targetDiff = state.branchState[targetParent].targetDiff;
-    let pool = avail.filter(q => q.parent === targetParent);
-    if (!pool.length) pool = avail;
-    pool.sort((a,b) => Math.abs(a.difficulty - targetDiff) - Math.abs(b.difficulty - targetDiff));
-    const q = pool[0];
-    return { q, reason: `تقسیم و حل: تمرکز روی «${targetParent}» (اطمینان کم). سختی هدف ${targetDiff} برای دقیق‌تر کردن مرزها.` };
+
+    let pool = available.filter(question => question.parent === targetParent);
+    if (!pool.length) pool = available;
+
+    const targetDiff = state.branchState[targetParent]?.targetDiff ?? 3;
+    pool.sort((a, b) =>
+      Math.abs(a.difficulty - targetDiff) - Math.abs(b.difficulty - targetDiff)
+    );
+
+    return {
+      q: pool[0],
+      reason: `پوشش متوازن: شاخه «${pool[0].parent}»، با اولویت شواهد کمتر و سختی هدف ${targetDiff}.`
+    };
   }
 
   function nextQuestion(focus = []) {
-    if (state.history.length >= state.maxQuestions || confidenceSufficient()) {
+    if (state.history.length >= state.maxQuestions) {
       return finish();
     }
+
     const pick = selectNextQuestion(focus);
     if (!pick) return finish();
+
     state.current = pick.q;
     state.asked.add(pick.q.id);
     renderQuestion(pick.reason);
   }
 
-  function confidenceSufficient() {
-    const vals = Object.values(state.branchState);
-    return vals.length && vals.every(b => b.confidence >= 2 && b.probed >= 1);
-  }
-
   function renderQuestion(reason) {
-    const q = state.current;
+    const question = state.current;
     $("qDomain").textContent = state.domain.label;
-    $("qTopic").textContent = `${q.parent} / ${q.topic}`;
-    $("qDiff").textContent = `سختی ${q.difficulty}/5`;
-    $("progress").textContent = `سوال ${state.history.length + 1} از حدود ${state.maxQuestions}`;
-    $("qText").textContent = q.prompt;
+    $("qTopic").textContent = `${question.parent} / ${question.topic}`;
+    $("qDiff").textContent = `سختی ${question.difficulty}/5`;
+    $("progress").textContent = `پرسش ${state.history.length + 1} از ${state.maxQuestions}`;
+    $("qText").textContent = question.prompt;
     $("engineNote").textContent = reason;
+
     const wrap = $("choices");
-    wrap.innerHTML = "";
-    q.choices.forEach((c, i) => {
-      const btn = document.createElement("button");
-      btn.className = "choice";
-      btn.textContent = c;
-      btn.onclick = () => {
-        wrap.querySelectorAll(".choice").forEach(x => x.classList.remove("selected"));
-        btn.classList.add("selected");
-        wrap.dataset.selected = String(i);
+    wrap.replaceChildren();
+    wrap.dataset.selected = "";
+
+    question.choices.forEach((choice, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "choice";
+      button.textContent = choice;
+      button.setAttribute("aria-pressed", "false");
+      button.onclick = () => {
+        wrap.querySelectorAll(".choice").forEach(option => {
+          option.classList.remove("selected");
+          option.setAttribute("aria-pressed", "false");
+        });
+        button.classList.add("selected");
+        button.setAttribute("aria-pressed", "true");
+        wrap.dataset.selected = String(index);
         $("submitBtn").disabled = false;
       };
-      wrap.appendChild(btn);
+      wrap.appendChild(button);
     });
+
     $("submitBtn").disabled = true;
   }
 
   function submitAnswer(skipped = false) {
-    const q = state.current;
-    const sel = skipped ? null : Number($("choices").dataset.selected);
-    const correct = !skipped && sel === q.answer;
-    state.history.push({ id: q.id, topic: q.topic, parent: q.parent, difficulty: q.difficulty, correct, skipped });
+    const question = state.current;
+    const selected = skipped ? null : Number($("choices").dataset.selected);
+    const validSelection = Number.isInteger(selected) &&
+      selected >= 0 &&
+      selected < question.choices.length;
 
-    if (!state.scores[q.topic]) state.scores[q.topic] = { correct:0,total:0,sumDiff:0 };
-    const sc = state.scores[q.topic];
-    sc.total += 1; sc.sumDiff += q.difficulty; if (correct) sc.correct += 1;
+    if (!skipped && !validSelection) return;
 
-    const bs = state.branchState[q.parent];
-    if (bs) {
-      bs.probed += 1;
-      // confidence grows with consistent evidence; target difficulty moves to bisect ability
-      if (!skipped) {
-        bs.confidence = Math.min(3, bs.confidence + 1);
-        bs.targetDiff = correct ? Math.min(5, q.difficulty + 1) : Math.max(1, q.difficulty - 1);
-        state.trace.push(`${q.parent}: ${correct ? "درست" : "نادرست"} در سختی ${q.difficulty} ← سختی هدف بعدی ${bs.targetDiff}.`);
+    const correct = !skipped && selected === question.answer;
+    state.history.push({
+      id: question.id,
+      topic: question.topic,
+      parent: question.parent,
+      difficulty: question.difficulty,
+      correct,
+      skipped
+    });
+
+    if (!state.scores[question.topic]) {
+      state.scores[question.topic] = { correct: 0, total: 0, skipped: 0, sumDiff: 0 };
+    }
+
+    const score = state.scores[question.topic];
+    if (skipped) {
+      score.skipped += 1;
+    } else {
+      score.total += 1;
+      score.sumDiff += question.difficulty;
+      if (correct) score.correct += 1;
+    }
+
+    const branch = state.branchState[question.parent];
+    if (branch) {
+      branch.probed += 1;
+
+      if (skipped) {
+        state.trace.push(`${question.parent}: پرسش رد شد؛ سختی هدف تغییر نکرد.`);
       } else {
-        state.trace.push(`${q.parent}: رد شده در سختی ${q.difficulty} ← سختی هدف ${bs.targetDiff} حفظ شد.`);
+        branch.answered += 1;
+        branch.targetDiff = correct
+          ? Math.min(5, question.difficulty + 1)
+          : Math.max(1, question.difficulty - 1);
+
+        state.trace.push(
+          `${question.parent}: ${correct ? "پاسخ درست" : "پاسخ نادرست"} در سختی ${question.difficulty}؛ سختی هدف بعدی ${branch.targetDiff}.`
+        );
       }
     }
-    $("choices").dataset.selected = "";
-    nextQuestion($("focus").value.split(",").map(s => s.trim().toLowerCase()).filter(Boolean));
-  }
 
-  function estimateLevel(stat) {
-    if (!stat || stat.total === 0) return { label: "دیده‌نشده", pct: 0, acc: 0 };
-    const acc = stat.correct / stat.total;
-    const avgDiff = stat.sumDiff / stat.total;
-    // simple evidence model: accuracy weighted by difficulty faced
-    const score = acc * avgDiff;
-    let label = "مبتدی";
-    if (score >= 3.5) label = "پیشرفته";
-    else if (score >= 2.2) label = "میانه";
-    else if (score >= 1.2) label = "تازه‌کار";
-    return { label, pct: Math.round(Math.min(1, score / 5) * 100), acc: Math.round(acc * 100) };
+    $("choices").dataset.selected = "";
+    $("submitBtn").disabled = true;
+    nextQuestion(getFocusTerms());
   }
 
   function finish() {
     $("quiz").classList.add("hidden");
     $("result").classList.remove("hidden");
+
     const total = state.history.length;
-    const correct = state.history.filter(h => h.correct).length;
-    $("summary").textContent = `پاسخ به ${total} سوال (${correct} درست، ${total - correct} نادرست/ردشده). حوزه: ${state.domain.label}. ` +
-      `روش: کاوش‌های اولیه در شاخه‌های مختلف، سپس دو نیم‌سازی سختی (تقسیم و حل) به‌سوی نواحی نامطمین.`;
-    const prof = $("profile");
-    prof.innerHTML = "";
-    // aggregate by parent branch
+    const correct = state.history.filter(item => item.correct).length;
+    const skipped = state.history.filter(item => item.skipped).length;
+    const attempted = total - skipped;
+    const incorrect = attempted - correct;
+
+    $("summary").textContent =
+      `در ${total} پرسش: ${correct} پاسخ درست، ${incorrect} پاسخ نادرست و ${skipped} پرسش ردشده. حوزه: ${state.domain.label}. این خلاصه فقط عملکرد در همین پرسش‌ها را نشان می‌دهد و آزمون معتبر سنجش سطح نیست.`;
+
+    const profile = $("profile");
+    profile.replaceChildren();
+
     state.domain.tree.forEach(node => {
-      let c=0,t=0,sd=0;
-      node.children.forEach(ch => { const s = state.scores[ch]; if (s){ c+=s.correct; t+=s.total; sd+=s.sumDiff; } });
-      const est = estimateLevel(t?{correct:c,total:t,sumDiff:sd}:null);
-      const card = document.createElement("div");
-      card.className = "card";
-      card.style.margin = "0";
-      card.innerHTML = `<strong>${node.label}</strong><div class="meta">شواهد: ${t} مورد، دقت ${est.acc ?? 0}%</div>
-        <div class="bar"><span style="width:${est.pct}%"></span></div>
-        <div style="margin-top:6px">${est.label} <span class="meta">(${est.pct}/100)</span></div>`;
-      prof.appendChild(card);
+      let correctCount = 0;
+      let attemptedCount = 0;
+      let skippedCount = 0;
+
+      node.children.forEach(topic => {
+        const score = state.scores[topic];
+        if (score) {
+          correctCount += score.correct;
+          attemptedCount += score.total;
+          skippedCount += score.skipped;
+        }
+      });
+
+      const accuracy = attemptedCount
+        ? Math.round((correctCount / attemptedCount) * 100)
+        : null;
+
+      const card = document.createElement("article");
+      card.className = "card profile-card";
+
+      const title = document.createElement("strong");
+      title.textContent = node.label;
+
+      const meta = document.createElement("p");
+      meta.className = "meta";
+      meta.textContent = attemptedCount
+        ? `${attemptedCount} پاسخ ثبت‌شده؛ ${correctCount} درست؛ ${skippedCount} ردشده؛ دقت مشاهده‌شده ${accuracy}%.`
+        : `هنوز پاسخ قابل ارزیابی ثبت نشده؛ ${skippedCount} پرسش ردشده.`;
+
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      bar.setAttribute("aria-hidden", "true");
+
+      const fill = document.createElement("span");
+      fill.style.width = `${accuracy ?? 0}%`;
+      bar.appendChild(fill);
+
+      card.append(title, meta, bar);
+      profile.appendChild(card);
     });
-    const trace = $("trace"); trace.innerHTML = "";
-    state.trace.concat([`پایان: ${confidenceSufficient() ? "اطمینان در شاخه‌ها کافی شد" : "بودجه سوال یا مخزن سوال‌ها به پایان رسید"}.`])
-      .forEach(t => { const li=document.createElement("li"); li.textContent=t; trace.appendChild(li); });
+
+    const trace = $("trace");
+    trace.replaceChildren();
+
+    const finishReason = state.history.length >= state.maxQuestions
+      ? "بودجه پرسش‌ها به پایان رسید."
+      : "پرسش‌های استفاده‌نشده در مخزن باقی نمانده است.";
+
+    state.trace.concat([finishReason]).forEach(message => {
+      const item = document.createElement("li");
+      item.textContent = message;
+      trace.appendChild(item);
+    });
   }
 
   initWizard();
