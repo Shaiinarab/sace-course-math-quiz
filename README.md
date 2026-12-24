@@ -26,7 +26,7 @@ Then visit http://localhost:8000.
 2. The first pass samples unprobed topic branches, preferring questions near the middle of the difficulty scale.
 3. Later questions prioritize branches with fewer answered items.
 4. After a non-skipped answer, the target difficulty moves up one step for a correct answer or down one step for an incorrect answer. Skipping does not change the target.
-5. The session ends when the 10-question budget is reached or no unused question remains.
+5. The session ends after up to 10 questions, capped by the number of questions available in the selected domain.
 
 This is a simple staircase heuristic. It is not divide-and-conquer, calibrated IRT, Bayesian ability estimation or a validated computerized adaptive test.
 
