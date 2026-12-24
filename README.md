@@ -1,55 +1,78 @@
-# Adaptive Knowledge Quiz
+# Adaptive Practice Quiz
 
-Minimal, data-driven quiz that simulates broad knowledge probing with a manual setup wizard and a divide-and-conquer adaptive engine.
+A small, browser-only practice quiz that samples topic branches and adjusts question difficulty with a transparent staircase heuristic.
+
+**This is a practice tool, not a validated diagnostic, placement test or psychometric CAT.** Its question bank is small and its item difficulties have not been calibrated.
 
 ## Play
 
-Live: <https://shaiinarab.github.io/sace-course-math-quiz/>
+Live: https://shaiinarab.github.io/sace-course-math-quiz/
 
 ## Run locally
 
-Open `index.html` in a browser (no build, no dependencies).
+Open index.html in a browser (no build step or runtime dependency).
 
 ```bash
-# from this directory
-xdg-open index.html   # linux
-# or: python3 -m http.server 8000  then visit http://localhost:8000
+xdg-open index.html
+# Or:
+python3 -m http.server 8000
 ```
 
-## How it works
+Then visit http://localhost:8000.
 
-1. **Wizard (manual setup):** choose profession/goal and skillset/domain, optionally bias focus topics.
-2. **Seed probes:** asks mid-difficulty questions from different branches (e.g. integrals and matrices) to bisect the knowledge space.
-3. **Divide-and-conquer narrowing:** tracks confidence per branch, raises/lowers target difficulty after correct/incorrect answers, and routes next questions to the most uncertain branch until confidence is sufficient or the budget is reached.
-4. **Profile:** reports per-branch estimated level from accuracy weighted by difficulty faced, plus a method trace.
+## Selection method
 
-## Method notes (science/logic)
+1. Choose a goal and a question domain.
+2. The first pass samples unprobed topic branches, preferring questions near the middle of the difficulty scale.
+3. Later questions prioritize branches with fewer answered items.
+4. After a non-skipped answer, the target difficulty moves up one step for a correct answer or down one step for an incorrect answer. Skipping does not change the target.
+5. The session ends when the 10-question budget is reached or no unused question remains.
 
-- **Divide and conquer:** partition domain into branches, probe each, then recurse into uncertain regions.
-- **Difficulty bisection:** adaptive target difficulty moves up/down to bound ability (CAT-like heuristic).
-- **Evidence model:** level ~ accuracy × average difficulty attempted; branch confidence grows with observations.
-- **Data-driven:** domains, topic trees, and questions live in `data.js` so new professions/skillsets are added without changing engine logic.
+This is a simple staircase heuristic. It is not divide-and-conquer, calibrated IRT, Bayesian ability estimation or a validated computerized adaptive test.
 
-## Extend
+## Reading the result
 
-Edit `data.js`:
+The result screen reports the number of answered and skipped questions, correct answers, and observed accuracy by topic branch. Skipped questions are excluded from the accuracy denominator.
 
-- Add a profession in `professions` and list its `domains`.
-- Add a domain under `domains` with `label`, `description`, `tree` (branches/children), and `questions`.
-- Question shape: `{ id, topic, parent, difficulty(1-5), prompt, choices, answer(index), concept }`.
+A percentage based on a few questions is only a description of this session. It must not be interpreted as a stable ability score or a beginner/intermediate/advanced placement.
 
-Keep `parent` aligned with a tree node `id` so the engine can route probes correctly.
+## Question data
 
-## Limits (by design, ponytail)
+Question banks and topic trees live in data.js.
 
-- Heuristic estimator, not calibrated IRT/Bayesian network.
-- Small sample question bank per domain; add items to improve coverage.
-- Client-side only; no persistence, no auth.
-- Skipped: spaced repetition, prerequisite DAG inference, timed mode, analytics export — add when needed.
+Current question shape:
 
-## یادگیری در عصر هوش مصنوعی
+```js
+{
+  id,
+  topic,
+  parent,
+  difficulty, // integer from 1 to 5
+  prompt,
+  choices,
+  answer,     // zero-based index into choices
+  concept
+}
+```
 
-- `AI-LEARNING.md` — راهنمای یادگیری با هوش مصنوعی به عنوان معلم و منتقد، نه ماشین جواب.
-- `wants/README.md` — کارهای باز پژوهشی و محتوایی؛ هر دستیار هوش مصنوعی با دسترسی وب می‌تواند آن‌ها را پر کند.
-- `wants/wants.json` — همان کارها به شکل ماشین‌خوان.
-- `llms.txt` — نقشه کوتاه سایت برای دستیارهای هوش مصنوعی.
+Keep parent aligned with a tree node id. Keep IDs unique within a domain, answer indexes valid, and choice text distinct. New questions should be checked by a subject reviewer before being used for any consequential assessment. AI-generated drafts are not approved questions.
+
+## Known limitations
+
+- Small, hand-authored question bank; no item calibration.
+- No response dataset, IRT parameters, reliability study or fairness analysis.
+- No persistent learner profile, authentication, server or analytics.
+- Focus terms currently bias the initial branch-sampling phase only.
+- No spaced repetition, prerequisite graph, free-response math input or timed assessment.
+- Persian/RTL mathematical notation has not yet been audited across browsers and assistive technologies.
+
+See wants/answers/ask-deep-research-adaptive-quiz-algorithms-and-rtl-mat.md for the research and staged recommendations on adaptive selection, item review and mathematical notation.
+
+## Learning with AI
+
+Use AI to ask for hints, challenge an explanation, generate alternative examples and review your reasoning. Attempt each question before asking for a solution. Do not treat generated questions, answer keys or AI feedback as verified without independent checking.
+
+- AI-LEARNING.md — learning policy and study guidance.
+- wants/README.md — open research and content tasks.
+- wants/wants.json — machine-readable task list.
+- llms.txt — short site map for AI assistants.
