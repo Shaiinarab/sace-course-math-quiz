@@ -57,6 +57,10 @@ Current question shape:
 
 Keep parent aligned with a tree node id. Keep IDs unique within a domain, answer indexes valid, and choice text distinct. New questions should be checked by a subject reviewer before being used for any consequential assessment. AI-generated drafts are not approved questions.
 
+## Data validation
+
+Run `npm run check` to validate the question-bank structure before publishing. The check verifies IDs, topic-tree references, difficulty ranges, answer indexes and duplicate choices; it does not verify mathematical correctness or pedagogical quality.
+
 ## Known limitations
 
 - Small, hand-authored question bank; no item calibration.
