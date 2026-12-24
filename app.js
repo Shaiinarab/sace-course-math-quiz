@@ -57,6 +57,7 @@
     state.domainId = $("domain").value;
     state.domain = QUIZ_DATA.domains[state.domainId];
     if (!state.domain) return;
+    state.maxQuestions = Math.min(10, state.domain.questions.length);
 
     state.asked.clear();
     state.history = [];
@@ -129,7 +130,8 @@
       }
     }
 
-    const targetParent = parents.slice().sort((a, b) => {
+    const activeParents = parents.filter(parent => available.some(question => question.parent === parent));
+    const targetParent = activeParents.sort((a, b) => {
       const left = state.branchState[a];
       const right = state.branchState[b];
       if (left.answered !== right.answered) return left.answered - right.answered;
