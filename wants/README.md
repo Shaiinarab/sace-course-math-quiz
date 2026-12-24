@@ -17,7 +17,7 @@ Any AI assistant with web/search/code connections can fill these. Students and h
 | `deep-research-2026` | deep-research | high | open | Deep research: adaptive math quiz in 2026 for Iranian students | `wants/answers/deep-research-2026.md` |
 | `ai-learning-plan` | ai-learning | high | open | Turn AI-LEARNING.md into a 4-week AI-assisted study plan for adaptive math quiz | `wants/answers/ai-learning-plan.md` |
 | `link-audit` | content-audit | medium | open | Link audit for adaptive math quiz (https://shaiinarab.github.io/sace-course-math-quiz/) | `wants/answers/link-audit.md` |
-| `ask-deep-research-adaptive-quiz-algorithms-and-rtl-mat` | deep-research | high | open | Deep research: adaptive quiz algorithms and RTL math input | `wants/answers/ask-deep-research-adaptive-quiz-algorithms-and-rtl-mat.md` |
+| `ask-deep-research-adaptive-quiz-algorithms-and-rtl-mat` | deep-research | high | filled | Deep research: adaptive quiz algorithms and RTL math input | `wants/answers/ask-deep-research-adaptive-quiz-algorithms-and-rtl-mat.md` |
 
 ## Schema
 `wants.json` uses schema `sace-wants-v1`. Fields per item: `id`, `type`, `priority`, `status`, `title`, `question`, `target_path`, `format`, `acceptance`, `sources_required`, `filled_by`, `filled_at`, `evidence`.
