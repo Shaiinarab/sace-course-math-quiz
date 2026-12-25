@@ -196,3 +196,12 @@ https://shaiinarab.github.io/sace-course-math-quiz/ در ابزار مرور ا�
 - RTL Math Typing proof of concept — https://github.com/rhmtrz/RTL_Math_Typing
 
 **وضعیت:** گزارش پژوهشی تکمیل است. افزودن سوال، TypeScript type-checking، MathJax/MathLive integration، RTL browser testing و کالیبراسیون الگوریتم کارهای جداگانه‌اند.
+
+
+## Documentation follow-up (2026-12-25)
+
+- Added AGENTS.md with assessment-integrity, privacy and RTL-math rules.
+- Corrected llms.txt to describe SACE as an independent student-learning resource, not an official Zand Institute representative.
+- Updated README.md with the current 23-question inventory, 10-question session cap and missing math-leaf coverage.
+
+The TypeScript type-check, expanded question bank, MathJax/MathLive integration and RTL browser tests remain separate implementation work.
