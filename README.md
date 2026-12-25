@@ -38,7 +38,7 @@ A percentage based on a few questions is only a description of this session. It 
 
 ## Question data
 
-Question banks and topic trees live in data.js.
+Question banks and topic trees live in data.js. The current bank contains 23 questions: 15 math and 8 computer-science items. A session asks up to 10 questions, so a single run does not cover the whole bank. The math tree currently has no question for the functions and statistics leaves.
 
 Current question shape:
 
