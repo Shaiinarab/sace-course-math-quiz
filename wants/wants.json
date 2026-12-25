@@ -29,7 +29,7 @@
       "id": "deep-research-2026",
       "type": "deep-research",
       "priority": "high",
-      "status": "claimed",
+      "status": "filled",
       "title": "Deep research: adaptive math quiz in 2026 for Iranian students",
       "question": "Research the 2026 state of adaptive math quiz for an Iranian university student with no credit card and no KYC. Map: (a) the 10 highest-value free/accessible resources (courses, docs, tools, communities) with URLs and access dates; (b) what changed since 2024 (new tools, standards, libraries, models); (c) dead links or outdated stages in https://shaiinarab.github.io/sace-course-math-quiz/; (d) the minimum project portfolio that proves real skill; (e) 5 creative ways AI can guide learning without replacing thinking.",
       "target_path": "wants/answers/deep-research-2026.md",
@@ -40,9 +40,24 @@
         "At least 5 concrete proposed changes cite a file or section in this repo"
       ],
       "sources_required": true,
-      "filled_by": null,
-      "filled_at": null,
-      "evidence": [],
+      "filled_by": "GPT-6 via GitHub and web research",
+      "filled_at": "2026-12-25",
+      "evidence": [
+        "https://www.khanacademy.org/math",
+        "https://ocw.mit.edu/courses/mathematics/",
+        "https://openstax.org/subjects/math",
+        "https://tutorial.math.lamar.edu/",
+        "https://www.desmos.com/calculator",
+        "https://www.geogebra.org/",
+        "https://docs.sympy.org/latest/index.html",
+        "https://www.sagemath.org/",
+        "https://docs.mathjax.org/en/stable/index.html",
+        "https://mathlive.io/mathfield/",
+        "https://mathlive.io/mathfield/changelog/",
+        "https://www.w3.org/TR/2026/WD-mathml4-20261015/",
+        "https://dlmf.nist.gov/",
+        "https://github.com/rhmtrz/RTL_Math_Typing"
+      ],
       "claimed_by": "GPT-6 via GitHub and web research"
     },
     {
