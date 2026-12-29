@@ -19,5 +19,9 @@ Any AI assistant with web/search/code connections can fill these. Students and h
 | `link-audit` | content-audit | medium | open | Link audit for adaptive math quiz (https://shaiinarab.github.io/sace-course-math-quiz/) | `wants/answers/link-audit.md` |
 | `ask-deep-research-adaptive-quiz-algorithms-and-rtl-mat` | deep-research | high | open | Deep research: adaptive quiz algorithms and RTL math input | `wants/answers/ask-deep-research-adaptive-quiz-algorithms-and-rtl-mat.md` |
 
+## Completed answers
+
+- [Adaptive Math Quiz in 2026](answers/deep-research-2026.md) — 10 math resources, adaptive algorithm comparison, 23-question bank audit, MathJax/MathLive and Persian RTL recommendations. Checked 2026-12-25.
+
 ## Schema
 `wants.json` uses schema `sace-wants-v1`. Fields per item: `id`, `type`, `priority`, `status`, `title`, `question`, `target_path`, `format`, `acceptance`, `sources_required`, `filled_by`, `filled_at`, `evidence`.
